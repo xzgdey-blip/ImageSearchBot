@@ -564,6 +564,7 @@ class MainWindow(QMainWindow):
             self.profile_list.setCurrentRow(0)
         self._log_app(f"Загружено профилей: {len(self.cfg.profiles)}")
         self._log_app(f"Конфиг: {CONFIG_PATH}")
+        self._play_startup_sound()
 
     # ---------- UI ----------
     def _build_ui(self):
@@ -665,11 +666,6 @@ class MainWindow(QMainWindow):
         act_preview = self.preview_dock.toggleViewAction()
         act_preview.setText("Превью")
         m_view.addAction(act_preview)
-        act_matrix = QAction("Техно-стиль", self)
-        act_matrix.setCheckable(True)
-        act_matrix.setChecked(True)
-        act_matrix.toggled.connect(self._toggle_matrix_style)
-        m_view.addAction(act_matrix)
 
         m_help = menubar.addMenu("Справка")
         act_help = QAction("Руководство пользователя", self); act_help.triggered.connect(self._show_help); m_help.addAction(act_help)
@@ -874,6 +870,17 @@ class MainWindow(QMainWindow):
         cur = self.current_profile()
         if cur and cur.id == pid:
             self.preview_info.setText(f"Совпадений: {len(matches)} | " + ", ".join(f"{m.template_name}:{m.score:.2f}" for m in matches[:5]))
+
+    def _play_startup_sound(self):
+        candidates = [
+            os.path.join(APP_DIR, "saund", "privet 1.wav"),
+            os.path.join(APP_DIR, "sound", "privet 1.wav"),
+            os.path.join(APP_DIR, "saund", "systema 1.wav"),
+        ]
+        for p in candidates:
+            if os.path.exists(p):
+                self._play_sound(p, 70)
+                return
 
     def _play_sound(self, path: str, volume: int):
         try:
@@ -1373,7 +1380,7 @@ TELEGRAM
             "ImageSearchBot 2.0\n\n"
             "Мониторинг области экрана по шаблонам изображений.\n"
             "Стек: Python + PyQt5 + OpenCV + mss.\n\n"
-            f"Папка: {APP_DIR}\nКонфиг: {CONFIG_PATH}")
+            "GitHub: https://github.com/xzgdey-blip/ImageSearchBot")
 
     def show_normal(self):
         self.show()
