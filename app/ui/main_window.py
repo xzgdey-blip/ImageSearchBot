@@ -564,7 +564,6 @@ class MainWindow(QMainWindow):
             self.profile_list.setCurrentRow(0)
         self._log_app(f"Загружено профилей: {len(self.cfg.profiles)}")
         self._log_app(f"Конфиг: {CONFIG_PATH}")
-        self._play_startup_sound()
 
     # ---------- UI ----------
     def _build_ui(self):
@@ -802,6 +801,7 @@ class MainWindow(QMainWindow):
         p = self.current_profile()
         if not p:
             return
+        self._play_startup_sound()
         self._start_profile(p)
 
     def stop_current(self):
@@ -811,8 +811,12 @@ class MainWindow(QMainWindow):
         self._stop_profile(p)
 
     def start_all(self):
+        started = False
         for p in self.cfg.profiles:
             if p.enabled:
+                if not started:
+                    self._play_startup_sound()
+                    started = True
                 self._start_profile(p)
 
     def stop_all(self):
