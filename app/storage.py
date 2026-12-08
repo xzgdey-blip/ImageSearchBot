@@ -8,15 +8,52 @@ from typing import Optional
 
 from .models import AppConfig, Profile
 
-APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+
+def _app_dir() -> str:
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def _bundle_dir() -> str:
+    if getattr(sys, "frozen", False):
+        return getattr(sys, "_MEIPASS", _app_dir())
+    return _app_dir()
+
+APP_DIR = _app_dir()
+BUNDLE_DIR = _bundle_dir()
 CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 PROFILES_DIR = os.path.join(APP_DIR, "profiles")
 LOGS_DIR = os.path.join(APP_DIR, "logs")
 
 
+def _copy_tree_missing(src: str, dst: str) -> None:
+    if not os.path.isdir(src):
+        return
+    os.makedirs(dst, exist_ok=True)
+    for root, dirs, files in os.walk(src):
+        rel = os.path.relpath(root, src)
+        target_root = dst if rel == '.' else os.path.join(dst, rel)
+        os.makedirs(target_root, exist_ok=True)
+        for fn in files:
+            s = os.path.join(root, fn)
+            d = os.path.join(target_root, fn)
+            if not os.path.exists(d):
+                shutil.copy2(s, d)
+
+
 def ensure_dirs() -> None:
     os.makedirs(PROFILES_DIR, exist_ok=True)
     os.makedirs(LOGS_DIR, exist_ok=True)
+    # When running as bundled exe, seed default sounds/profiles/config next to exe
+    if getattr(sys, "frozen", False):
+        for name in ("saund", "sound", "profiles"):
+            src = os.path.join(BUNDLE_DIR, name)
+            dst = os.path.join(APP_DIR, name)
+            _copy_tree_missing(src, dst)
+        bundled_cfg = os.path.join(BUNDLE_DIR, "config.json")
+        if os.path.exists(bundled_cfg) and not os.path.exists(CONFIG_PATH):
+            shutil.copy2(bundled_cfg, CONFIG_PATH)
 
 
 def _atomic_write(path: str, data: str) -> None:
