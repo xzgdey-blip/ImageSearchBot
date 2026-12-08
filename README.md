@@ -9,10 +9,6 @@
 ![GUI](https://img.shields.io/badge/GUI-PyQt5-7C3AED)
 ![OpenCV](https://img.shields.io/badge/OpenCV-template__matching-7C3AED)
 
-## Скриншот
-
-![ImageSearchBot](docs/screenshot-main.png)
-
 ## Что умеет программа
 
 - **Несколько профилей** — каждый профиль имеет свои настройки (область, шаблоны, порог, звук, Telegram).
